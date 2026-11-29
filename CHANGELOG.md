@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.2] - 2026-11-29
+
+- New README picture: the meeting page you check on a tablet, beside the client's PDF of the same meeting. The skill folder is unchanged from 0.2.1.
+
 ## [0.2.1] - 2026-11-27
 
 - Write tool output as UTF-8 on Windows so piping output with arrows or Arabic does not crash commands.

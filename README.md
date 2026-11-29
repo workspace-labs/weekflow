@@ -1,6 +1,6 @@
 # weekflow
 
-![weekflow: prepare the meeting from the real work, you check it, the client decides, a PDF and a locked week keep the record](media/weekflow-hero.png)
+![weekflow: your weekly client meeting, made from the real work. The meeting page you check on a tablet, and beside it the client's PDF of the same meeting, stamped Agreed](media/weekflow-hero-v2.jpg)
 
 *Sample pages. Your meeting follows your project's own design.*
 
