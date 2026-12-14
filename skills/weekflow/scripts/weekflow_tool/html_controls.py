@@ -80,8 +80,8 @@ def next_week(content, meeting_year, language="en", *, layout_a=False):
     return f'{upcoming}<h3>{heading}</h3>{item_list(needs, label(NO_NEEDS))}'
 
 
-def step_panel(index, body, language="en"):
-    back_label, next_label, heading = (translate(language, text) for text in ("Back", "Next", HEADINGS[index - 1]))
+def step_panel(index, body, language="en", *, headings=HEADINGS):
+    back_label, next_label, heading = (translate(language, text) for text in ("Back", "Next", headings[index - 1]))
     back = (step_link(f"back-{index}", index - 1, back_label) if index > 1
             else f'<button type="button" disabled>{back_label}</button>')
     forward = (step_link(f"next-{index}", index + 1, next_label) if index < len(HEADINGS)

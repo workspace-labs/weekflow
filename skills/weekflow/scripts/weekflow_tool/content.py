@@ -194,6 +194,8 @@ def read_content(files, relative, *, saved=False, check_live_proof=True, optiona
         read_followups(content, data)
         if DESIGN in data:
             validate_snapshot(data[DESIGN], language)
+            if mode == "docs" and "screen_map_layout" in data[DESIGN]:
+                raise Refusal("Restore the design saved with the meeting.")
             content[DESIGN] = data[DESIGN]
         if DESIGN_NOTICES in data:
             notices = design_notices(data[DESIGN_NOTICES])

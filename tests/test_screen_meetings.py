@@ -180,9 +180,17 @@ class ScreenMeetingTests(RecordedMeetingFixture, unittest.TestCase):
         self.assertIn(earlier_menu.name, output)
         self.assertIn(earlier_orders.name, output)
         markup = new_page.read_text(encoding="utf-8")
-        self.assertEqual(markup.count("The picture is no longer available."), 2)
+        # Two lost slots in the enlarged views. Orders also has a missing
+        # thumbnail and is the last finished screen shown in Try it yourself.
+        missing = "The picture is no longer available."
+        menu, orders = (markup.split(f'id="screen-{code}"', 1)[1].split('popovertargetaction=', 1)[0]
+                        for code in ("menu", "orders"))
+        self.assertEqual(menu.count(missing), 1)
+        self.assertEqual(orders.count(missing), 1)
+        self.assertEqual(markup.count(missing), 4)
         self.assertEqual(markup.count('class="screen-new"'), 1)
-        self.assertEqual(markup.count('src="data:image/'), 1)
+        self.assertEqual(markup.count('src="data:image/'), 2)  # Menu frame and enlarged picture.
+        self.assertEqual(markup.count(b64encode(self.input_picture.read_bytes()).decode("ascii")), 2)
         for token in old_tokens:
             self.assertNotIn(token, markup)
 

@@ -12,8 +12,8 @@ from .corrections import pending_corrections, validate_corrections
 from .documents import prd_is_draft, read_approved_prd, read_meeting_form
 from .lock_transaction import pending_replacements, write_transaction
 from .meeting_design import (
-    PAGE_LAYOUT_A, PDF_LAYOUT_C, PDF_LAYOUT_C_REVISED, PDF_PAPERS, load_design, prepare_design, saved_pdf_layout,
-    studio_fonts, validate_snapshot, with_pdf_paper,
+    PAGE_LAYOUT_A, PDF_LAYOUT_C, PDF_LAYOUT_C_REVISED, PDF_PAPERS, SCREEN_MAP_FRAMES,
+    load_design, prepare_design, saved_pdf_layout, studio_fonts, validate_snapshot, with_pdf_paper,
 )
 from .meeting_design_colors import COLOR_CHOICE, chosen_palette, given_color_choice, valid_color_choice
 from .meeting_design_fonts import frozen_font_path, replace_font_payloads, saved_font_fallback
@@ -466,8 +466,13 @@ def prepare_appearance(files, args, project, draft, saved, week, language):
         page_layout = previous_design.get("page_layout") if isinstance(previous_design, dict) else None
         if page_layout != PAGE_LAYOUT_A:
             page_layout = None
+    map_layout = None
+    if page_layout and week["mode"] == "build":
+        if draft is None or previous_design.get("screen_map_layout") == SCREEN_MAP_FRAMES:
+            map_layout = SCREEN_MAP_FRAMES
     design, pdf_notices = with_pdf_paper(
-        replace(design, page_layout=page_layout), args.pdf_paper or project.get("pdf_paper"), layout=pdf_layout,
+        replace(design, page_layout=page_layout, screen_map_layout=map_layout),
+        args.pdf_paper or project.get("pdf_paper"), layout=pdf_layout,
     )
     return design, [*notices, *pdf_notices], choice
 

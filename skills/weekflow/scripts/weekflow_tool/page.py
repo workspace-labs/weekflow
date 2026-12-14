@@ -86,7 +86,9 @@ class MeetingView:
         content = {key: value for key, value in content.items()
                    if key != DESIGN_NOTICES and (key != DESIGN or keep_design)}
         if DESIGN in content:
-            content[DESIGN] = {key: value for key, value in content[DESIGN].items() if key != "pdf"}
+            # HTML-only map changes must leave answer downloads and PDF receipts intact.
+            content[DESIGN] = {key: value for key, value in content[DESIGN].items()
+                               if key not in ("pdf", "screen_map_layout")}
         draft_fields = ("number", "meeting_date", "mode")
         project = self.project
         if self.is_docs:

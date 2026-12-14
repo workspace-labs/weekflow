@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.0] - 2026-12-14
+
+- New build meetings show the whole app in order in **See it working**. Open a screen to see its dated picture or compare earlier and current versions. Switch to **Try it yourself** when it is time to hand the client the running app. Both views work offline with scripts off, in English and Arabic.
+- Each meeting keeps its saved screen layout so earlier pages still open and verify. Docs meetings and client PDFs keep their existing layouts.
+
 ## [0.2.2] - 2026-11-29
 
 - New README picture: the meeting page you check on a tablet, beside the client's PDF of the same meeting. The skill folder is unchanged from 0.2.1.

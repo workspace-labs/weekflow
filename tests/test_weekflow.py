@@ -507,7 +507,8 @@ os.link = unavailable
         html = self.page.read_text(encoding="utf-8")
         page = PageParser()
         page.feed(html)
-        self.assertEqual([label for label in page.headings if label in SECTIONS], SECTIONS)
+        build_steps = [SECTIONS[0], "see it working", *SECTIONS[2:]]
+        self.assertEqual([label for label in page.headings if label in build_steps], build_steps)
         self.assertEqual([attrs for tag, attrs in page.tags if tag == "script"], [[]])
         self.assertFalse({"iframe", "link"} & {tag for tag, _ in page.tags})
         allowed_links = {f"#panel-{number}" for number in range(1, 6)}

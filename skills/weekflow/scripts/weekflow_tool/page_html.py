@@ -10,12 +10,14 @@ from .html_controls import (
     carryover, carryover_cards, date_text, item_list, next_week, radio, safe, step_panel,
     tab, tab_state_css,
 )
+from .meeting_design import SCREEN_MAP_FRAMES
 from .meeting_language import translate
 from .page import (
     ANSWERS, HEADINGS, NO_DECISIONS, NO_FINISHED, TABLE_HEADINGS,
     calendar_line, day_count, meeting_label, project_details,
 )
 from .page_design import font_faces, project_design_css
+from .screen_frames import render_frames
 from .screen_html import render_screen_map
 
 
@@ -85,8 +87,8 @@ def where_we_are(view):
     )
 
 
-def see_it(view, *, layout_a=False):
-    parts = [render_screen_map(view)]
+def see_it(view, *, layout_a=False, framed=False):
+    parts = [render_frames(view) if framed else render_screen_map(view)]
     parts.extend(carryover(view))
     finished = [safe(item["text"]) for item in view.content["finished"]]
     parts.append(item_list(finished, translate(view.language, NO_FINISHED),
@@ -197,6 +199,7 @@ def render_html(view, *, legacy_build_fonts=None):
     year = view.meeting.year
     layout_a = view.design.page_layout == "a"
     body_class = ' class="layout-a"' if layout_a else ""
+    headings = HEADINGS
     script = (STYLES / "save_answers.js").read_text(encoding="utf-8")
     script_hash = b64encode(sha256(script.encode("utf-8")).digest()).decode("ascii")
     save = (
@@ -217,7 +220,12 @@ def render_html(view, *, legacy_build_fonts=None):
         asset_policy = "" if legacy_build_fonts else "font-src data:; "
         if show_screens:
             asset_policy += "img-src data:; "
-        screen_styles = [(STYLES / "screen_map.css").read_text(encoding="utf-8")] if show_screens else []
+        framed = layout_a and view.design.screen_map_layout == SCREEN_MAP_FRAMES
+        if framed:
+            headings = (HEADINGS[0], "See it working", *HEADINGS[2:])
+            screen_styles = [(STYLES / "screen_frames.css").read_text(encoding="utf-8")]
+        else:
+            screen_styles = [(STYLES / "screen_map.css").read_text(encoding="utf-8")] if show_screens else []
         styles = (
             *(() if legacy_build_fonts else font_faces(view.design, language=language)),
             live_date_styles(rtl),
@@ -241,7 +249,7 @@ def render_html(view, *, legacy_build_fonts=None):
         else:
             opening = "\n".join(where_we_are(view))
             decisions = decision_cards(view.changes, year, language)
-        panels = (opening, see_it(view, layout_a=layout_a), decisions,
+        panels = (opening, see_it(view, layout_a=layout_a, framed=framed), decisions,
                   next_week(content, year, language, layout_a=layout_a), running_table(view) + save)
     document = '<html lang="ar" dir="rtl">' if rtl else '<html lang="en">'
     rtl_styles = ((STYLES / "page_rtl.css").read_text(encoding="utf-8"),) if rtl else ()
@@ -279,9 +287,9 @@ def render_html(view, *, legacy_build_fonts=None):
         status,
         '</div></header>',
         f'<main class="shell meeting-page"><nav class="meeting-tabs" aria-label="{label("Meeting steps")}">',
-        *(tab(index, label(title), layout_a=layout_a) for index, title in enumerate(HEADINGS, start=1)),
+        *(tab(index, label(title), layout_a=layout_a) for index, title in enumerate(headings, start=1)),
         '</nav>',
-        *(step_panel(index, panel, language) for index, panel in enumerate(panels, 1)),
+        *(step_panel(index, panel, language, headings=headings) for index, panel in enumerate(panels, 1)),
         f'</main><script>{script}</script></body></html>',
     ]
     return "\n".join(lines) + "\n"

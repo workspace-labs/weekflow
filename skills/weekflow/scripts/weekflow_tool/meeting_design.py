@@ -50,6 +50,7 @@ PDF_LAYOUT_C = "c"
 PDF_LAYOUT_C_REVISED = "c-2"
 PDF_LAYOUTS = (PDF_LAYOUT_C, PDF_LAYOUT_C_REVISED)
 PAGE_LAYOUT_A = "a"
+SCREEN_MAP_FRAMES = "frames"
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,7 @@ class MeetingDesign:
     missing_roles: tuple = ()
     pdf: dict = None
     page_layout: str = None
+    screen_map_layout: str = None
     source_main: str = field(default=None, compare=False)
     has_project_values: bool = field(default=False, compare=False)
 
@@ -83,6 +85,8 @@ class MeetingDesign:
             saved["pdf"] = self.pdf
         if self.page_layout is not None:
             saved["page_layout"] = self.page_layout
+        if self.screen_map_layout is not None:
+            saved["screen_map_layout"] = self.screen_map_layout
         return saved
 
     @property
@@ -376,8 +380,10 @@ def valid_palette(saved):
 
 def validate_snapshot(saved, language="en"):
     message = "Restore the design saved with the meeting."
-    if (not isinstance(saved, dict) or saved.keys() - {"pdf", "page_layout"} != SNAPSHOT_KEYS
-            or ("page_layout" in saved and saved["page_layout"] != PAGE_LAYOUT_A)):
+    if (not isinstance(saved, dict) or saved.keys() - {"pdf", "page_layout", "screen_map_layout"} != SNAPSHOT_KEYS
+            or ("page_layout" in saved and saved["page_layout"] != PAGE_LAYOUT_A)
+            or ("screen_map_layout" in saved and
+                (saved.get("page_layout") != PAGE_LAYOUT_A or saved["screen_map_layout"] != SCREEN_MAP_FRAMES))):
         raise Refusal(message)
     roles = font_roles(language)
     fonts_expected = FONTS if language == "en" else FONTS | set(ARABIC_ROLES)
@@ -484,4 +490,5 @@ def load_design(files, saved, *, language="en", recover_fonts=False, page=None):
                          fonts=saved["fonts"], font_data=data, main_text=saved["main_text"],
                          answer_tint=saved["answer_tint"], answer_text=saved["answer_text"],
                          badge_inks=saved["badge_inks"], assets=assets, missing_roles=tuple(missing),
-                         pdf=saved.get("pdf"), page_layout=saved.get("page_layout"))
+                         pdf=saved.get("pdf"), page_layout=saved.get("page_layout"),
+                         screen_map_layout=saved.get("screen_map_layout"))
