@@ -35,8 +35,12 @@ change decision affects the delivery date.
 
 1. **Where we are.** See the week's progress, the project's stage and,
    in a build meeting, the delivery date.
-2. **See it.** Read the document sections or see the real work. The build
-   page can show dated screenshots and mark designs that are still unbuilt.
+2. **See it** shows the document sections in docs meetings, while
+   **See it working** shows the whole app screen by screen in new build
+   meetings, with “We are here”, **New** and **Design** marks. Open any
+   screen for a larger view or switch to **Try it yourself** when you
+   hand the client the running app. Older saved meetings keep their
+   original look.
 3. **Your decisions.** Answer open questions or decide which changes to
    make. The page updates the open question count or running delivery date.
 4. **Next week.** See what is planned and what the client needs to provide.
